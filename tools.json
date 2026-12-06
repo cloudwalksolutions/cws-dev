@@ -34,5 +34,17 @@
       { "title": "Work", "command": "tars sessions" }
     ],
     "about": ""
+  },
+  "cllm": {
+    "repository": "cloudwalksolutions/llm-server",
+    "project": "cllm",
+    "binary": "cllm",
+    "windows": false,
+    "tagline": "Talk to your own LLM server from the command line: ask, transcribe, generate.",
+    "steps": [
+      { "title": "Point it at your server", "command": "cllm config set host <host>" },
+      { "title": "Check", "command": "cllm health" }
+    ],
+    "about": ""
   }
 }
