@@ -24,7 +24,7 @@ test("a tool it does not know is not found", async () => {
   assert.equal(response.status, 404);
 });
 
-for (const tool of ["shannon", "ccloud", "tars"]) {
+for (const tool of ["shannon", "ccloud", "tars", "cllm"]) {
   test(`curl gets the shell installer for ${tool}, set up for ${tool}`, async () => {
     const response = await ask(`/${tool}`, curl);
     const script = await response.text();
