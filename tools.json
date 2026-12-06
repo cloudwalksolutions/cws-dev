@@ -42,8 +42,9 @@
     "windows": false,
     "tagline": "Talk to your own LLM server from the command line: ask, transcribe, generate.",
     "steps": [
-      { "title": "Point it at your server", "command": "cllm config set host <host>" },
-      { "title": "Check", "command": "cllm health" }
+      { "title": "Point it at your server, in the environment or in ~/.config/cllm/config.yaml as host: and key:", "command": "export LLM_HOST=<host> LLAMA_API_KEY=<key>" },
+      { "title": "Check", "command": "cllm health" },
+      { "title": "Teach your coding agent to use it", "command": "cllm skills install" }
     ],
     "about": ""
   }
