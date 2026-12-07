@@ -21,13 +21,14 @@ export default function Home() {
 
   return (
     <main className={styles.page}>
-      <a className={styles.brand} href="https://cloudwalksolutions.io">
-        CloudWalk Solutions
-      </a>
-      <h1 className={styles.title}>Developer dashboard</h1>
-      <p className={styles.lede}>The tools to install, the first steps, and your apps.</p>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Developer dashboard</h1>
+        <a className={styles.brand} href="https://cloudwalksolutions.io">
+          CloudWalk Solutions
+        </a>
+      </header>
       <div className={styles.columns}>
-        <div>
+        <div className={styles.setup}>
           <h2 className={styles.heading}>Tools</h2>
           <ul className={styles.tools}>
             {Object.entries(tools).map(([name, tool]) => (
@@ -35,7 +36,7 @@ export default function Home() {
                 <a className={styles.toolName} href={`/${name}`}>
                   {name}
                 </a>
-                <p className={styles.tagline}>{tool.tagline}</p>
+                <span className={styles.tagline}>{tool.tagline}</span>
                 <code className={styles.command}>curl -fsSL https://cloudwalksolutions.dev/{name} | sh</code>
               </li>
             ))}
@@ -43,12 +44,12 @@ export default function Home() {
           <h2 className={styles.heading}>First steps</h2>
           <ol className={styles.steps}>
             <li>Install ccloud and sign in to the region your app is built in.</li>
-            <li>Open your app on this page. Its page has the repository, the board and every environment.</li>
+            <li>Open your app here for its repository, board and pull requests.</li>
             <li>Clone the repository and open a pull request. It gets an environment of its own.</li>
             <li>Start by using the app the way a user would, and say what looks or acts wrong.</li>
           </ol>
         </div>
-        <div>
+        <div className={styles.apps}>
           <h2 className={styles.heading}>Your apps</h2>
           {apps === null && <p className={styles.note}>Loading…</p>}
           {apps && "error" in apps && (
@@ -76,7 +77,7 @@ function AppCard({ app }: { app: MyApp }) {
   return (
     <a className={styles.app} href={app.page} data-testid={`app-${app.name}`}>
       <span className={styles.appName}>{app.name}</span>
-      {app.tenant && <span className={styles.tenant}>{app.tenant}</span>}
+      {app.tenant && app.tenant !== app.name && <span className={styles.tenant}>{app.tenant}</span>}
       {state && (
         <dl className={styles.state}>
           {state.pulls && <Stat label="Open PRs" testId="pulls" value={String(state.pulls.open)} />}
