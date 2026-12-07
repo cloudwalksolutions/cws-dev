@@ -1,83 +1,44 @@
-const apps = {
+const myApps = {
   apps: [
-    {
-      name: "blog",
-      repo: "bolt/blog",
-      kind: "website",
-      tenant: "bolt",
-      environments: [{ name: "prod", namespace: "prod-blog", url: "https://blog.example" }],
-    },
-    {
-      name: "shop",
-      repo: "acme/shop",
-      tenant: "acme",
-      environments: [
-        { name: "prod", namespace: "prod-shop", url: "https://shop.example" },
-        { name: "shop-12", namespace: "shop-12-shop", url: "https://shop-12.shop.dev" },
-      ],
-    },
+    { name: "shop", tenant: "acme", page: "https://shop.dev", stage: "https://app.shop.dev", prod: "https://shop.example" },
+    { name: "blog", tenant: "acme", page: "https://blog.dev" },
   ],
 };
 
-const shopSummary = {
-  pulls: [
-    {
-      number: 12,
-      url: "https://github.com/acme/shop/pull/12",
-      title: "Faster checkout",
-      author: "ana",
-      branch: "faster-checkout",
-      draft: false,
-      environment: "https://shop-12.shop.dev",
-      checks: [{ flow: "web-tests", status: "Succeeded", run: "web-tests-abc" }],
-    },
-  ],
+const shopState = {
+  pulls: { open: 3 },
+  prod: { up: true, uptime: 0.9991, requests: 12400, serverErrors: 0.002 },
 };
 
 describe("the developer dashboard", () => {
   beforeEach(() => {
-    cy.intercept("GET", "/v1/me", { email: "ana@acme.dev", github: "ana" });
-    cy.intercept("GET", "/v1/apps", apps);
-    cy.intercept("GET", "/v1/apps/shop/summary*", shopSummary);
-    cy.intercept("GET", "/v1/apps/blog/summary*", { pulls: [] });
+    cy.intercept("GET", "/v1/me/apps", myApps);
+    cy.intercept("GET", "/v1/apps/shop/state", shopState);
+    cy.intercept("GET", "/v1/apps/blog/state", { statusCode: 502, body: {} });
   });
 
-  it("links each feature environment and the pull request it was built from", () => {
+  it("gives each of your apps a card that opens its page and says how it is doing", () => {
     cy.visit("/");
 
-    cy.get('[data-testid="preview-shop-12"]').within(() => {
-      cy.get('[data-testid="preview-link"]').should("have.attr", "href", "https://shop-12.shop.dev");
-      cy.get('[data-testid="pull-link"]').should("have.attr", "href", "https://github.com/acme/shop/pull/12");
+    cy.get('[data-testid="app-shop"]').should("have.attr", "href", "https://shop.dev").within(() => {
+      cy.get('[data-testid="pulls"]').should("contain", "3");
+      cy.get('[data-testid="prod"]').should("contain", "Up");
+      cy.get('[data-testid="uptime"]').should("contain", "99.91%");
+      cy.get('[data-testid="requests"]').should("contain", "12K");
+      cy.get('[data-testid="errors"]').should("contain", "0.20%");
     });
   });
 
-  it("lists websites in their own section, below the apps", () => {
+  it("still opens the page of an app whose state could not be read", () => {
     cy.visit("/");
 
-    cy.get('[data-testid="apps"] [data-testid="app-shop"]').should("exist");
-    cy.get('[data-testid="websites"] [data-testid="app-blog"]').should("exist");
-    cy.get('[data-testid="apps"] ~ [data-testid="websites"]').should("exist");
-  });
-
-  it("sums up each tenant's feature environments and open pull requests when you can see several", () => {
-    cy.visit("/");
-
-    cy.get('[data-testid="tenant-acme"]').within(() => {
-      cy.get('[data-testid="tenant-previews"]').should("have.text", "1");
-      cy.get('[data-testid="tenant-pulls"]').should("have.text", "1");
-    });
-    cy.get('[data-testid="tenant-bolt"]').should("exist");
-  });
-
-  it("shows only the app a link asks for", () => {
-    cy.visit("/?app=shop");
-
-    cy.get('[data-testid="app-shop"]').should("exist");
-    cy.get('[data-testid="app-blog"]').should("not.exist");
+    cy.get('[data-testid="app-blog"]').should("have.attr", "href", "https://blog.dev");
+    cy.get('[data-testid="app-shop"] [data-testid="pulls"]').should("exist");
+    cy.get('[data-testid="app-blog"] [data-testid="pulls"]').should("not.exist");
   });
 
   it("says why when the dev gateway turns you away", () => {
-    cy.intercept("GET", "/v1/apps", { statusCode: 403, body: { error: "forbidden" } });
+    cy.intercept("GET", "/v1/me/apps", { statusCode: 403, body: { error: "forbidden" } });
 
     cy.visit("/");
 

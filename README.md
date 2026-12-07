@@ -46,12 +46,16 @@ names them by default.
 
 ## The developer dashboard
 
-`https://cloudwalksolutions.dev` is a dashboard of the signed-in developer's apps: each app's feature environments, linked to
-the environment and the pull request it was built from, with your own pull requests first.
-`?app=<name>` shows one app.
+`https://cloudwalksolutions.dev` exists to get a developer developing. It is one page: the tools to
+install and the first steps on one side, the signed-in developer's apps on the other. Each app is a
+card showing its open pull requests, whether it is up, and its usage, and it opens the app's own
+page, where the repository, board, environments and pull requests are.
 
-It is a static Next.js export (`app/`, its logic in `lib/`) served by nginx (`Dockerfile`,
-`nginx.conf`). It reads the CloudWalk dev gateway on its own origin under `/v1/`, which Cloudflare
+The site knows no apps. It asks the CloudWalk dev gateway which apps the developer has and how each
+is doing, so an app is added or changed without touching this repository.
+
+It is a static Next.js export (`app/`, the gateway calls in `lib/`) served by nginx (`Dockerfile`,
+`nginx.conf`). It reads the gateway on its own origin under `/v1/`, which Cloudflare
 routes there, so the site has no backend of its own. The CloudWalk platform builds and deploys it
 from `.cloudwalk/workflows/` and `helm/values/`, with a preview for every pull request.
 
@@ -61,7 +65,6 @@ from `.cloudwalk/workflows/` and `helm/values/`, with a preview for every pull r
 |------|---------|
 | Worker specs | `yarn test:worker` |
 | What a client would get | `node scripts/render.js <tool> install.sh` |
-| Dashboard unit tests | `yarn test` |
 | Lint, types | `yarn lint`, `yarn typecheck` |
 | Dashboard end to end | `yarn build`, `PORT=3131 yarn serve`, then `APP_URL=http://127.0.0.1:3131 yarn e2e` |
 

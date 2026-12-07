@@ -1,121 +1,106 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { countByTenant, dashboard, type AppView, type Preview, type TenantCount } from "@/lib/dashboard";
-import { loadDashboard } from "@/lib/gateway";
+import { listMyApps, loadState, type AppState, type MyApp } from "@/lib/gateway";
+import tools from "@/tools.json";
 import styles from "./page.module.css";
 
-type State = { apps: AppView[]; tenants: TenantCount[]; email: string } | { error: string } | null;
+type Apps = MyApp[] | { error: string } | null;
+
+const formatCount = (n: number) => new Intl.NumberFormat("en", { notation: "compact" }).format(n);
+const formatShare = (share: number) => `${(share * 100).toFixed(2)}%`;
 
 export default function Home() {
-  const [state, setState] = useState<State>(null);
+  const [apps, setApps] = useState<Apps>(null);
 
   useEffect(() => {
-    const only = new URLSearchParams(window.location.search).get("app");
-    loadDashboard()
-      .then(({ me, apps, pulls }) => {
-        const asked = only ? apps.filter((app) => app.name === only) : apps;
-        const views = dashboard(asked, pulls, me.github);
-        setState({ apps: views, tenants: countByTenant(views, pulls), email: me.email });
-      })
-      .catch((error: Error) => setState({ error: error.message }));
+    listMyApps()
+      .then(setApps)
+      .catch((error: Error) => setApps({ error: error.message }));
   }, []);
 
   return (
     <main className={styles.page}>
-      <div className={styles.brand}>CloudWalk Solutions</div>
-      <h1 className={styles.title}>Your apps</h1>
-      {state === null && <p className={styles.note}>Loading…</p>}
-      {state && "error" in state && (
-        <p className={styles.note} data-testid="gateway-error">
-          Could not list your apps: {state.error}.
-        </p>
-      )}
-      {state && "apps" in state && (
-        <>
-          <p className={styles.note}>Signed in as {state.email}</p>
-          <TenantCounts tenants={state.tenants} />
-          <Section title="Applications" testId="apps" apps={state.apps.filter((app) => app.kind === "app")} />
-          <Section title="Websites" testId="websites" apps={state.apps.filter((app) => app.kind === "website")} />
-        </>
-      )}
+      <a className={styles.brand} href="https://cloudwalksolutions.io">
+        CloudWalk Solutions
+      </a>
+      <h1 className={styles.title}>Developer dashboard</h1>
+      <p className={styles.lede}>The tools to install, the first steps, and your apps.</p>
+      <div className={styles.columns}>
+        <div>
+          <h2 className={styles.heading}>Tools</h2>
+          <ul className={styles.tools}>
+            {Object.entries(tools).map(([name, tool]) => (
+              <li key={name}>
+                <a className={styles.toolName} href={`/${name}`}>
+                  {name}
+                </a>
+                <p className={styles.tagline}>{tool.tagline}</p>
+                <code className={styles.command}>curl -fsSL https://cloudwalksolutions.dev/{name} | sh</code>
+              </li>
+            ))}
+          </ul>
+          <h2 className={styles.heading}>First steps</h2>
+          <ol className={styles.steps}>
+            <li>Install ccloud and sign in to the region your app is built in.</li>
+            <li>Open your app on this page. Its page has the repository, the board and every environment.</li>
+            <li>Clone the repository and open a pull request. It gets an environment of its own.</li>
+            <li>Start by using the app the way a user would, and say what looks or acts wrong.</li>
+          </ol>
+        </div>
+        <div>
+          <h2 className={styles.heading}>Your apps</h2>
+          {apps === null && <p className={styles.note}>Loading…</p>}
+          {apps && "error" in apps && (
+            <p className={styles.note} data-testid="gateway-error">
+              Could not list your apps: {apps.error}.
+            </p>
+          )}
+          {Array.isArray(apps) && apps.length === 0 && <p className={styles.note}>You develop no apps yet.</p>}
+          {Array.isArray(apps) && apps.map((app) => <AppCard key={app.name} app={app} />)}
+        </div>
+      </div>
     </main>
   );
 }
 
-function TenantCounts({ tenants }: { tenants: TenantCount[] }) {
-  if (tenants.length === 0) return null;
-  return (
-    <div className={styles.section}>
-      <h2 className={styles.sectionTitle}>Tenants</h2>
-      <table className={styles.tenantCounts}>
-        <thead>
-          <tr>
-            <th>Tenant</th>
-            <th>Apps</th>
-            <th>Feature environments</th>
-            <th>Open pull requests</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tenants.map((row) => (
-            <tr key={row.tenant} data-testid={`tenant-${row.tenant}`}>
-              <td>{row.tenant}</td>
-              <td>{row.apps}</td>
-              <td data-testid="tenant-previews">{row.previews}</td>
-              <td data-testid="tenant-pulls">{row.pulls}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+function AppCard({ app }: { app: MyApp }) {
+  const [state, setState] = useState<AppState | null>(null);
 
-function Section({ title, testId, apps }: { title: string; testId: string; apps: AppView[] }) {
-  if (apps.length === 0) return null;
-  return (
-    <div className={styles.section} data-testid={testId}>
-      <h2 className={styles.sectionTitle}>{title}</h2>
-      {apps.map((app) => (
-        <AppCard key={app.name} app={app} />
-      ))}
-    </div>
-  );
-}
+  useEffect(() => {
+    loadState(app.name)
+      .then(setState)
+      .catch(() => {});
+  }, [app.name]);
 
-function AppCard({ app }: { app: AppView }) {
   return (
-    <section className={styles.app} data-testid={`app-${app.name}`}>
-      <h2 className={styles.appName}>
-        {app.repo ? <a href={`https://github.com/${app.repo}`}>{app.name}</a> : app.name}
-      </h2>
-      {app.previews.length === 0 ? (
-        <p className={styles.note}>No feature environments</p>
-      ) : (
-        <ul className={styles.previews}>
-          {app.previews.map((preview) => (
-            <PreviewRow key={preview.name} preview={preview} />
-          ))}
-        </ul>
+    <a className={styles.app} href={app.page} data-testid={`app-${app.name}`}>
+      <span className={styles.appName}>{app.name}</span>
+      {app.tenant && <span className={styles.tenant}>{app.tenant}</span>}
+      {state && (
+        <dl className={styles.state}>
+          {state.pulls && <Stat label="Open PRs" testId="pulls" value={String(state.pulls.open)} />}
+          {state.prod && (
+            <>
+              <Stat label="Live" testId="prod" value={state.prod.up ? "Up" : "Down"} tone={state.prod.up ? styles.up : styles.down} />
+              <Stat label="Uptime, 30d" testId="uptime" value={formatShare(state.prod.uptime)} />
+              <Stat label="Requests, 30d" testId="requests" value={formatCount(state.prod.requests)} />
+              <Stat label="Errors, 30d" testId="errors" value={formatShare(state.prod.serverErrors)} />
+            </>
+          )}
+        </dl>
       )}
-    </section>
+    </a>
   );
 }
 
-function PreviewRow({ preview }: { preview: Preview }) {
-  const { pull } = preview;
+function Stat({ label, value, testId, tone }: { label: string; value: string; testId: string; tone?: string }) {
   return (
-    <li className={styles.preview} data-testid={`preview-${preview.name}`}>
-      <a className={styles.environment} href={preview.url} data-testid="preview-link">
-        {preview.name}
-      </a>
-      {pull && (
-        <a className={styles.pull} href={pull.url} data-testid="pull-link">
-          <span className={styles.number}>#{pull.number}</span> {pull.title}
-          <span className={styles.author}> · {pull.author}</span>
-        </a>
-      )}
-    </li>
+    <div>
+      <dt>{label}</dt>
+      <dd className={tone} data-testid={testId}>
+        {value}
+      </dd>
+    </div>
   );
 }

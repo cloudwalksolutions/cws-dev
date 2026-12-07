@@ -7,7 +7,7 @@ const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variab
 
 export const metadata: Metadata = {
   title: "Developer dashboard · CloudWalk Solutions",
-  description: "Your apps and the feature environments up for them.",
+  description: "The tools to install, the first steps, and your apps.",
 };
 
 export const viewport: Viewport = { themeColor: "#05080f" };

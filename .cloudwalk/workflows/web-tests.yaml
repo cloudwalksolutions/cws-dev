@@ -49,15 +49,6 @@ spec:
                 - name: script
                   value: yarn typecheck
 
-          - name: unit
-            template: web-job
-            arguments:
-              parameters:
-                - name: name
-                  value: web-unit
-                - name: script
-                  value: yarn test
-
           - name: e2e
             template: web-job
             withSequence:
