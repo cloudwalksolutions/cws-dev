@@ -1,4 +1,9 @@
-import type { App, Pull } from "./dashboard";
+export type MyApp = { name: string; tenant?: string; page?: string };
+
+export type AppState = {
+  pulls?: { open: number };
+  prod?: { up: boolean; uptime: number; requests: number; serverErrors: number };
+};
 
 async function ask<T>(path: string): Promise<T> {
   const response = await fetch(path, { cache: "no-store" });
@@ -6,20 +11,10 @@ async function ask<T>(path: string): Promise<T> {
   return response.json();
 }
 
-async function pullsOf(app: App): Promise<[string, Pull[]]> {
-  try {
-    const summary = await ask<{ pulls?: Pull[] }>(`/v1/apps/${encodeURIComponent(app.name)}/summary?weeks=1`);
-    return [app.name, summary.pulls ?? []];
-  } catch {
-    return [app.name, []];
-  }
+export async function listMyApps(): Promise<MyApp[]> {
+  return (await ask<{ apps: MyApp[] }>("/v1/me/apps")).apps;
 }
 
-export async function loadDashboard() {
-  const [me, { apps }] = await Promise.all([
-    ask<{ email: string; github?: string }>("/v1/me"),
-    ask<{ apps: App[] }>("/v1/apps"),
-  ]);
-  const pulls = Object.fromEntries(await Promise.all(apps.map(pullsOf)));
-  return { me, apps, pulls };
+export function loadState(app: string): Promise<AppState> {
+  return ask<AppState>(`/v1/apps/${encodeURIComponent(app)}/state`);
 }
