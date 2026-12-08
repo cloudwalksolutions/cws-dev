@@ -77,6 +77,12 @@ export default function Home() {
               </OutLink>
               <span className={styles.tagline}>Screen recordings to share, with Cap.</span>
             </li>
+            <li>
+              <OutLink className={styles.toolName} href="https://sftpgo.cloudwalksolutions.dev/web/client">
+                SFTP
+              </OutLink>
+              <span className={styles.tagline}>File transfer for development and testing.</span>
+            </li>
           </ul>
           <h2 className={styles.heading}>First steps</h2>
           <ol className={styles.steps}>
