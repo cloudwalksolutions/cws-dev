@@ -57,6 +57,9 @@ export default function Home() {
               </a>
               <span className={styles.tagline}>Runs your apps locally.</span>
             </li>
+          </ul>
+          <h2 className={styles.heading}>Services</h2>
+          <ul className={styles.tools}>
             <li>
               <a className={styles.toolName} href="https://shannon.cloudwalksolutions.ai">
                 Shannon
@@ -64,6 +67,18 @@ export default function Home() {
               <span className={styles.tagline}>
                 CloudWalk&apos;s own AI · <a href="https://shannon.money">shannon.money</a>
               </span>
+            </li>
+            <li>
+              <a className={styles.toolName} href="https://automations.cloudwalksolutions.dev">
+                Automations
+              </a>
+              <span className={styles.tagline}>Workflows with n8n.</span>
+            </li>
+            <li>
+              <a className={styles.toolName} href="https://video.cloudwalksolutions.dev">
+                Video
+              </a>
+              <span className={styles.tagline}>Screen recordings to share, with Cap.</span>
             </li>
           </ul>
           <h2 className={styles.heading}>First steps</h2>
