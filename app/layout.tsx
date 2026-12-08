@@ -6,7 +6,7 @@ const sans = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600",
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
-  title: "Developer dashboard · CloudWalk Solutions",
+  title: "CloudWalk Dev",
   description: "The tools to install, the first steps, and your apps.",
 };
 
