@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { listMyApps, loadState, type AppState, type MyApp } from "@/lib/gateway";
-import tools from "@/tools.json";
 import styles from "./page.module.css";
 
 type Apps = MyApp[] | { error: string } | null;
@@ -40,16 +39,14 @@ export default function Home() {
                 tars
               </a>
               <span className={styles.tagline}>Sets up your machine.</span>
-              <Command text="curl -fsSL https://cloudwalksolutions.dev/tars | sh" />
-              <Command text="tars init" />
+              <Command text={"curl -fsSL https://cloudwalksolutions.dev/tars | sh && \\\n  tars init && \\\n  tars skills install"} />
             </li>
             <li>
               <a className={styles.toolName} href="/ccloud">
                 ccloud
               </a>
               <span className={styles.tagline}>Your apps in the cloud, from the terminal.</span>
-              <Command text="curl -fsSL https://cloudwalksolutions.dev/ccloud | sh" />
-              <Command text={tools.ccloud.steps[0].command} />
+              <Command text={"curl -fsSL https://cloudwalksolutions.dev/ccloud | sh && \\\n  ccloud skills install"} />
             </li>
             <li>
               <a className={styles.toolName} href="https://rancherdesktop.io">
