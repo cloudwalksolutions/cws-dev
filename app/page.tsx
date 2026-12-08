@@ -39,21 +39,30 @@ export default function Home() {
               <a className={styles.toolName} href="/tars">
                 tars
               </a>
-              <span className={styles.tagline}>{tools.tars.tagline}</span>
+              <span className={styles.tagline}>Sets up your machine.</span>
               <Command text="curl -fsSL https://cloudwalksolutions.dev/tars | sh" />
+              <Command text="tars init" />
+            </li>
+            <li>
+              <a className={styles.toolName} href="/ccloud">
+                ccloud
+              </a>
+              <span className={styles.tagline}>Your apps in the cloud, from the terminal.</span>
+              <Command text="curl -fsSL https://cloudwalksolutions.dev/ccloud | sh" />
+              <Command text={tools.ccloud.steps[0].command} />
             </li>
             <li>
               <a className={styles.toolName} href="https://rancherdesktop.io">
                 Rancher Desktop
               </a>
-              <span className={styles.tagline}>Containers and Kubernetes on your machine, to run your apps locally.</span>
+              <span className={styles.tagline}>Runs your apps locally.</span>
             </li>
             <li>
               <a className={styles.toolName} href="https://shannon.cloudwalksolutions.ai">
                 Shannon
               </a>
               <span className={styles.tagline}>
-                CloudWalk&apos;s own AI. More at <a href="https://shannon.money">shannon.money</a>
+                CloudWalk&apos;s own AI · <a href="https://shannon.money">shannon.money</a>
               </span>
             </li>
           </ul>
