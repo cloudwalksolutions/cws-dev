@@ -41,7 +41,7 @@ names them by default.
 | `binary` | The executable inside the archive |
 | `windows` | Whether it ships a Windows build |
 | `tagline` | The line under its name on the page |
-| `steps` | What to run after installing; the first is printed when the install finishes |
+| `steps` | What to run after installing; the first is printed when the install finishes. A step with `"agent": true`, the one installing the tool's skills for coding agents, is set apart on the page |
 | `about` | Optional HTML shown under the steps |
 
 ## The developer dashboard

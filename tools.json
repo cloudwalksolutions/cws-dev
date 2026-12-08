@@ -19,6 +19,7 @@
     "tagline": "The developer CLI for your apps in CloudWalk Cloud, or your own Custom Cloud.",
     "steps": [
       { "title": "Sign in", "command": "ccloud clusters auth --region <region>" },
+      { "title": "Teach your coding agent to use it", "command": "ccloud skills install", "agent": true },
       { "title": "Explore", "command": "ccloud --help" }
     ],
     "about": ""
@@ -44,7 +45,7 @@
     "steps": [
       { "title": "Point it at your server, in the environment or in ~/.config/cllm/config.yaml as host: and key:", "command": "export LLM_HOST=<host> LLAMA_API_KEY=<key>" },
       { "title": "Check", "command": "cllm health" },
-      { "title": "Teach your coding agent to use it", "command": "cllm skills install" }
+      { "title": "Teach your coding agent to use it", "command": "cllm skills install", "agent": true }
     ],
     "about": ""
   }
