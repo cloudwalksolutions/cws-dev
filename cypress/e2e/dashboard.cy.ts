@@ -8,6 +8,7 @@ const myApps = {
 const shopState = {
   pulls: { open: 3 },
   prod: { up: true, uptime: 0.9991, requests: 12400, serverErrors: 0.002 },
+  alerts: { firing: 2, titles: ["Checkout down", "Errors high"] },
 };
 
 describe("the developer dashboard", () => {
@@ -26,6 +27,7 @@ describe("the developer dashboard", () => {
       cy.get('[data-testid="uptime"]').should("contain", "99.91%");
       cy.get('[data-testid="requests"]').should("contain", "12K");
       cy.get('[data-testid="errors"]').should("contain", "0.20%");
+      cy.get('[data-testid="alerts"]').should("contain", "2");
     });
   });
 
