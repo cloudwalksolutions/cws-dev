@@ -52,32 +52,32 @@ export default function Home() {
               <Command text={tools.ccloud.steps[0].command} />
             </li>
             <li>
-              <a className={styles.toolName} href="https://rancherdesktop.io">
+              <OutLink className={styles.toolName} href="https://rancherdesktop.io">
                 Rancher Desktop
-              </a>
+              </OutLink>
               <span className={styles.tagline}>Runs your apps locally.</span>
             </li>
           </ul>
           <h2 className={styles.heading}>Services</h2>
           <ul className={styles.tools}>
             <li>
-              <a className={styles.toolName} href="https://shannon.cloudwalksolutions.ai">
+              <OutLink className={styles.toolName} href="https://shannon.cloudwalksolutions.ai">
                 Shannon
-              </a>
+              </OutLink>
               <span className={styles.tagline}>
-                CloudWalk&apos;s own AI · <a href="https://shannon.money">shannon.money</a>
+                CloudWalk&apos;s own AI · <OutLink href="https://shannon.money">shannon.money</OutLink>
               </span>
             </li>
             <li>
-              <a className={styles.toolName} href="https://automations.cloudwalksolutions.dev">
+              <OutLink className={styles.toolName} href="https://automations.cloudwalksolutions.dev">
                 Automations
-              </a>
+              </OutLink>
               <span className={styles.tagline}>Workflows with n8n.</span>
             </li>
             <li>
-              <a className={styles.toolName} href="https://video.cloudwalksolutions.dev">
+              <OutLink className={styles.toolName} href="https://video.cloudwalksolutions.dev">
                 Video
-              </a>
+              </OutLink>
               <span className={styles.tagline}>Screen recordings to share, with Cap.</span>
             </li>
           </ul>
@@ -148,6 +148,14 @@ function AppCard({ app }: { app: MyApp }) {
         </dl>
       )}
     </section>
+  );
+}
+
+function OutLink({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) {
+  return (
+    <a className={className} href={href} target="_blank" rel="noopener">
+      {children}
+    </a>
   );
 }
 
