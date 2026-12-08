@@ -1,18 +1,19 @@
 .page { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1.25rem 2.5rem; }
 
+.back { font: 500 0.7rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+
 .header {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0;
   padding: 0 0 0.9rem;
   border-bottom: 1px solid var(--rule);
 }
 
-.title { margin: 0; font: 700 1.6rem/1.2 var(--mono); color: var(--heading); }
+.title { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--heading); }
 
-.brand { font-weight: 600; letter-spacing: 0.02em; color: var(--secondary); font-size: 0.85rem; }
+.accent { color: var(--link); }
 
 .columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 3rem; }
 

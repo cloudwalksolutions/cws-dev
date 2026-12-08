@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { listMyApps, loadState, type AppState, type MyApp } from "@/lib/gateway";
 import tools from "@/tools.json";
@@ -21,11 +22,14 @@ export default function Home() {
 
   return (
     <main className={styles.page}>
+      <a className={styles.back} href="https://cloudwalksolutions.org">
+        ← CloudWalk Internal
+      </a>
       <header className={styles.header}>
-        <h1 className={styles.title}>Developer dashboard</h1>
-        <a className={styles.brand} href="https://cloudwalksolutions.io">
-          CloudWalk Solutions
-        </a>
+        <Image src="/cloudwalk-logo.png" alt="" width={45} height={32} priority />
+        <h1 className={styles.title}>
+          CloudWalk <span className={styles.accent}>Dev</span>
+        </h1>
       </header>
       <div className={styles.columns}>
         <div className={styles.setup}>
