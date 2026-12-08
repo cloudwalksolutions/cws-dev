@@ -1,6 +1,13 @@
 const myApps = {
   apps: [
-    { name: "shop", tenant: "acme", page: "https://shop.dev", stage: "https://app.shop.dev", prod: "https://shop.example" },
+    {
+      name: "shop",
+      tenant: "acme",
+      page: "https://shop.dev",
+      stage: "https://app.shop.dev",
+      prod: "https://shop.example",
+      tools: [{ role: "repository", kind: "github", name: "acme/shop", url: "https://github.com/acme/shop", clone: "git clone git@github.com:acme/shop.git" }],
+    },
     { name: "blog", tenant: "acme", page: "https://blog.dev" },
   ],
 };
@@ -18,10 +25,12 @@ describe("the developer dashboard", () => {
     cy.intercept("GET", "/v1/apps/blog/state", { statusCode: 502, body: {} });
   });
 
-  it("gives each of your apps a card that opens its page and says how it is doing", () => {
+  it("gives each of your apps a card that opens its page, says how it is doing, and how to clone it", () => {
     cy.visit("/");
 
-    cy.get('[data-testid="app-shop"]').should("have.attr", "href", "https://shop.dev").within(() => {
+    cy.get('[data-testid="app-shop"]').within(() => {
+      cy.get('[data-testid="open-app"]').should("have.attr", "href", "https://shop.dev");
+      cy.get('[data-testid="clone"]').should("have.text", "git clone git@github.com:acme/shop.git");
       cy.get('[data-testid="pulls"]').should("contain", "3");
       cy.get('[data-testid="prod"]').should("contain", "Up");
       cy.get('[data-testid="uptime"]').should("contain", "99.91%");
@@ -34,7 +43,7 @@ describe("the developer dashboard", () => {
   it("still opens the page of an app whose state could not be read", () => {
     cy.visit("/");
 
-    cy.get('[data-testid="app-blog"]').should("have.attr", "href", "https://blog.dev");
+    cy.get('[data-testid="app-blog"] [data-testid="open-app"]').should("have.attr", "href", "https://blog.dev");
     cy.get('[data-testid="app-shop"] [data-testid="pulls"]').should("exist");
     cy.get('[data-testid="app-blog"] [data-testid="pulls"]').should("not.exist");
   });
