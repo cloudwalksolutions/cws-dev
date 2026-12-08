@@ -43,7 +43,7 @@
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.5rem;
   margin-top: 0.4rem;
   padding: 0.3rem 0.35rem 0.3rem 0.65rem;
@@ -52,7 +52,7 @@
   border-radius: 6px;
 }
 
-.command code { flex: 1; overflow-x: auto; white-space: nowrap; font: 400 0.78rem var(--mono); color: var(--text); }
+.command code { flex: 1; overflow-x: auto; white-space: pre; padding: 0.1rem 0; font: 400 0.78rem/1.6 var(--mono); color: var(--text); }
 
 .command code::before { content: "$ "; color: var(--muted); }
 
