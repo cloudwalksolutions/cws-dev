@@ -34,6 +34,7 @@ locals {
     installSh  = file("${path.module}/../installer/install.sh")
     installPs1 = file("${path.module}/../installer/install.ps1")
     page       = file("${path.module}/../page/index.html")
+    logo       = filebase64("${path.module}/../public/cloudwalk-logo.png")
   }
 }
 

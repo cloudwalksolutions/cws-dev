@@ -10,6 +10,7 @@ const assets = {
   installSh: read("installer/install.sh"),
   installPs1: read("installer/install.ps1"),
   page: read("page/index.html"),
+  logo: readFileSync(new URL("../public/cloudwalk-logo.png", import.meta.url)).toString("base64"),
 };
 
 const ask = (path, headers = {}) => route(new Request(`https://cloudwalksolutions.dev${path}`, { headers }), assets);
@@ -17,6 +18,14 @@ const ask = (path, headers = {}) => route(new Request(`https://cloudwalksolution
 const curl = { "user-agent": "curl/8.7.1", accept: "*/*" };
 const powershell = { "user-agent": "Mozilla/5.0 (Windows NT 10.0; Microsoft Windows 10.0.26100; en-US) PowerShell/7.5.0" };
 const browser = { "user-agent": "Mozilla/5.0 (Macintosh) Chrome/131.0", accept: "text/html,application/xhtml+xml,*/*;q=0.8" };
+
+test("serves the CloudWalk logo on a tool's own path, which skips sign-in like its page", async () => {
+  const response = await ask("/tars/cloudwalk-logo.png", browser);
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "image/png");
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array(Buffer.from(assets.logo, "base64")));
+});
 
 test("a tool it does not know is not found", async () => {
   const response = await ask("/nothing", curl);

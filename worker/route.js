@@ -33,7 +33,7 @@ const renderInstall = (name, tool) => {
 
 const renderSteps = (tool) =>
   tool.steps
-    .map((step) => `      <li>\n        <h2>${escapeHtml(step.title)}</h2>\n${renderCommand(step.command)}\n      </li>`)
+    .map((step) => `      <li${step.agent ? ' class="agent"' : ""}>\n        <h2>${escapeHtml(step.title)}</h2>\n${renderCommand(step.command)}\n      </li>`)
     .join("\n");
 
 const renderPage = (name, tool, template) =>
@@ -67,6 +67,10 @@ export async function route(request, assets) {
       return respond(tool.windows ? fill(assets.installPs1, describeInstall(name, tool)) : refuseWindows(name, tool), "text/plain");
     case "index.html":
       return respond(renderPage(name, tool, assets.page), "text/html");
+    case "cloudwalk-logo.png":
+      return new Response(Uint8Array.from(atob(assets.logo), (c) => c.charCodeAt(0)), {
+        headers: { "content-type": "image/png", "cache-control": "max-age=86400" },
+      });
     default:
       return new Response("Not found\n", { status: 404 });
   }
