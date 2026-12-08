@@ -39,19 +39,34 @@
 .tagline { color: var(--secondary); font-size: 0.85rem; }
 
 .command {
-  display: block;
-  margin-top: 0.3rem;
-  padding: 0.35rem 0.65rem;
-  overflow-x: auto;
-  white-space: nowrap;
-  font: 400 0.78rem var(--mono);
-  color: var(--text);
-  background: var(--surface);
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.35rem 0.3rem 0.65rem;
+  background: var(--ink);
   border: 1px solid var(--rule);
   border-radius: 6px;
 }
 
-.command::before { content: "$ "; color: var(--muted); }
+.command code { flex: 1; overflow-x: auto; white-space: nowrap; font: 400 0.78rem var(--mono); color: var(--text); }
+
+.command code::before { content: "$ "; color: var(--muted); }
+
+.command button {
+  flex: none;
+  padding: 0.15rem 0.55rem;
+  font: 500 0.72rem var(--sans);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.command button:hover { border-color: var(--link); }
 
 .steps { margin: 0; padding: 0 0 0 1.25rem; color: var(--secondary); font-size: 0.9rem; }
 
@@ -60,7 +75,7 @@
 .steps li::marker { font-family: var(--mono); color: var(--muted); }
 
 .app {
-  display: block;
+  position: relative;
   margin: 0 0 0.6rem;
   padding: 0.75rem 1rem;
   color: var(--text);
@@ -69,9 +84,11 @@
   border-radius: 8px;
 }
 
-.app:hover { color: var(--text); border-color: var(--link); }
+.app:hover { border-color: var(--link); }
 
 .appName { font: 600 1.05rem var(--mono); color: var(--heading); }
+
+.appName::after { content: ""; position: absolute; inset: 0; }
 
 .tenant { margin-left: 0.75rem; color: var(--muted); font-size: 0.85rem; }
 

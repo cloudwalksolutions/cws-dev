@@ -31,22 +31,37 @@ export default function Home() {
         <div className={styles.setup}>
           <h2 className={styles.heading}>Tools</h2>
           <ul className={styles.tools}>
-            {Object.entries(tools).map(([name, tool]) => (
-              <li key={name}>
-                <a className={styles.toolName} href={`/${name}`}>
-                  {name}
-                </a>
-                <span className={styles.tagline}>{tool.tagline}</span>
-                <code className={styles.command}>curl -fsSL https://cloudwalksolutions.dev/{name} | sh</code>
-              </li>
-            ))}
+            <li>
+              <a className={styles.toolName} href="/tars">
+                tars
+              </a>
+              <span className={styles.tagline}>{tools.tars.tagline}</span>
+              <Command text="curl -fsSL https://cloudwalksolutions.dev/tars | sh" />
+            </li>
+            <li>
+              <a className={styles.toolName} href="https://rancherdesktop.io">
+                Rancher Desktop
+              </a>
+              <span className={styles.tagline}>Containers and Kubernetes on your machine, to run your apps locally.</span>
+            </li>
+            <li>
+              <a className={styles.toolName} href="https://shannon.cloudwalksolutions.ai">
+                Shannon
+              </a>
+              <span className={styles.tagline}>
+                CloudWalk&apos;s own AI. More at <a href="https://shannon.money">shannon.money</a>
+              </span>
+            </li>
           </ul>
           <h2 className={styles.heading}>First steps</h2>
           <ol className={styles.steps}>
-            <li>Install ccloud and sign in to the region your app is built in.</li>
-            <li>Open your app here for its repository, board and pull requests.</li>
-            <li>Clone the repository and open a pull request. It gets an environment of its own.</li>
-            <li>Start by using the app the way a user would, and say what looks or acts wrong.</li>
+            <li>Clone your app&apos;s repositories.</li>
+            <li>Run the app.</li>
+            <li>Get its tests passing.</li>
+            <li>Add a failing test.</li>
+            <li>Get it passing.</li>
+            <li>Clean up.</li>
+            <li>Repeat.</li>
           </ol>
         </div>
         <div className={styles.apps}>
@@ -74,10 +89,15 @@ function AppCard({ app }: { app: MyApp }) {
       .catch(() => {});
   }, [app.name]);
 
+  const clone = app.tools?.find((tool) => tool.clone)?.clone;
+
   return (
-    <a className={styles.app} href={app.page} data-testid={`app-${app.name}`}>
-      <span className={styles.appName}>{app.name}</span>
+    <section className={styles.app} data-testid={`app-${app.name}`}>
+      <a className={styles.appName} href={app.page} data-testid="open-app">
+        {app.name}
+      </a>
       {app.tenant && app.tenant !== app.name && <span className={styles.tenant}>{app.tenant}</span>}
+      {clone && <Command text={clone} testId="clone" />}
       {state && (
         <dl className={styles.state}>
           {state.pulls && <Stat label="Open PRs" testId="pulls" value={String(state.pulls.open)} />}
@@ -99,7 +119,26 @@ function AppCard({ app }: { app: MyApp }) {
           )}
         </dl>
       )}
-    </a>
+    </section>
+  );
+}
+
+function Command({ text, testId }: { text: string; testId?: string }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className={styles.command}>
+      <code data-testid={testId}>{text}</code>
+      <button type="button" onClick={copy}>
+        {copied ? "Copied" : "Copy"}
+      </button>
+    </div>
   );
 }
 

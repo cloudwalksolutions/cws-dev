@@ -1,4 +1,6 @@
-export type MyApp = { name: string; tenant?: string; page?: string };
+export type Tool = { role: string; kind: string; name: string; url: string; clone?: string };
+
+export type MyApp = { name: string; tenant?: string; page?: string; tools?: Tool[] };
 
 export type AppState = {
   pulls?: { open: number };
