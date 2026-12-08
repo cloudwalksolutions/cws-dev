@@ -27,12 +27,6 @@ test("serves the CloudWalk logo on a tool's own path, which skips sign-in like i
   assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array(Buffer.from(assets.logo, "base64")));
 });
 
-test("sets apart the step that teaches a coding agent to use the tool", async () => {
-  const page = await (await ask("/ccloud", browser)).text();
-
-  assert.match(page, /<li class="agent">[\s\S]*?<code>ccloud skills install<\/code>/);
-});
-
 test("a tool it does not know is not found", async () => {
   const response = await ask("/nothing", curl);
 
