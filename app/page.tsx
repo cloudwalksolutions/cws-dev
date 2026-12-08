@@ -89,6 +89,14 @@ function AppCard({ app }: { app: MyApp }) {
               <Stat label="Errors, 30d" testId="errors" value={formatShare(state.prod.serverErrors)} />
             </>
           )}
+          {state.alerts && (
+            <Stat
+              label="Alerts firing"
+              testId="alerts"
+              value={String(state.alerts.firing)}
+              tone={state.alerts.firing > 0 ? styles.down : undefined}
+            />
+          )}
         </dl>
       )}
     </a>

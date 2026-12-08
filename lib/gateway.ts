@@ -3,6 +3,7 @@ export type MyApp = { name: string; tenant?: string; page?: string };
 export type AppState = {
   pulls?: { open: number };
   prod?: { up: boolean; uptime: number; requests: number; serverErrors: number };
+  alerts?: { firing: number; titles: string[] };
 };
 
 async function ask<T>(path: string): Promise<T> {
