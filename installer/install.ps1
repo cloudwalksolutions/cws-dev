@@ -15,7 +15,9 @@ $arch = switch ($env:PROCESSOR_ARCHITECTURE) {
     default { throw "${name}: no $name for $env:PROCESSOR_ARCHITECTURE; see https://github.com/$repository" }
 }
 
-$tag = (Invoke-RestMethod -Uri "https://api.github.com/repos/$repository/releases/latest").tag_name
+$latest = (Invoke-WebRequest -Uri "https://github.com/$repository/releases/latest" -Method Head -UseBasicParsing).BaseResponse
+$latestUri = if ($latest.ResponseUri) { $latest.ResponseUri } else { $latest.RequestMessage.RequestUri }
+$tag = $latestUri.Segments[-1]
 $version = $tag.TrimStart('v')
 $archive = "${project}_${version}_windows_$arch.zip"
 $download = "https://github.com/$repository/releases/download/$tag"
