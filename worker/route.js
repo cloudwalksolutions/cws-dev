@@ -36,11 +36,28 @@ const renderSteps = (tool) =>
     .map((step) => `      <li${step.agent ? ' class="agent"' : ""}>\n        <h2>${escapeHtml(step.title)}</h2>\n${renderCommand(step.command)}\n      </li>`)
     .join("\n");
 
+const installPrompt = (name, tool) =>
+  [
+    `Install ${name} on this machine: ${tool.tagline}`,
+    `1. Install it: curl -fsSL ${site}/${name} | sh${tool.windows ? ` (on Windows, in PowerShell: irm ${site}/${name} | iex)` : ""}`,
+    ...tool.steps.map((step, i) => `${i + 2}. ${step.title}: ${step.command}`),
+    "Ask me for any value written in <angle brackets>, and tell me anything that failed.",
+  ].join("\n");
+
+const renderPrompt = (name, tool) =>
+  [
+    `    <div class="prompt">`,
+    `      <div class="bar"><span>Install it with your coding agent</span><button type="button" aria-expanded="false">Copy prompt</button></div>`,
+    `      <div class="panel" hidden><pre>${escapeHtml(installPrompt(name, tool))}</pre><button type="button">Copy</button></div>`,
+    `    </div>`,
+  ].join("\n");
+
 const renderPage = (name, tool, template) =>
   fill(template, {
     NAME: name,
     TAGLINE: escapeHtml(tool.tagline),
     REPOSITORY: tool.repository,
+    PROMPT: renderPrompt(name, tool),
     INSTALL: renderInstall(name, tool),
     STEPS: renderSteps(tool),
     ABOUT: tool.about ? `    <section class="about">${tool.about}</section>` : "",

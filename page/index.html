@@ -82,6 +82,19 @@
       background: var(--accent); border: 0; border-radius: 0.4rem; padding: 0.35rem 0.7rem; cursor: pointer;
     }
     .command button:hover { background: var(--accent-hover); }
+    .prompt {
+      margin: -1rem 0 2.5rem; padding: 0.6rem 0.7rem 0.6rem 1rem; color: var(--secondary);
+      background: var(--accent-wash); border: 1px dashed var(--rule-strong); border-radius: 0.6rem;
+    }
+    .prompt .bar { display: flex; align-items: center; gap: 0.75rem; }
+    .prompt .bar span::before { content: "✦ "; color: var(--link); }
+    .prompt .panel { display: flex; align-items: flex-start; gap: 0.75rem; margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--rule-strong); }
+    .prompt pre { flex: 1; margin: 0; white-space: pre-wrap; font: 400 0.85rem/1.6 var(--mono); color: var(--text); }
+    .prompt button {
+      flex: none; margin-left: auto; font: 500 0.75rem var(--sans); color: var(--ink);
+      background: var(--link); border: 0; border-radius: 0.4rem; padding: 0.35rem 0.7rem; cursor: pointer;
+    }
+    .prompt button:hover { background: var(--link-hover); }
     [hidden] { display: none !important; }
     .about { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--rule); color: var(--secondary); }
     .about p { margin: 0 0 1rem; }
@@ -93,6 +106,7 @@
     <a class="brand" href="/"><img src="/@@NAME@@/cloudwalk-logo.png" alt="" width="34" height="24"><span>CloudWalk <span class="accent">Dev</span></span></a>
     <h1>@@NAME@@</h1>
     <p class="tagline">@@TAGLINE@@</p>
+@@PROMPT@@
 
     <ol>
       <li>
@@ -122,6 +136,21 @@
         await navigator.clipboard.writeText(button.previousElementSibling.textContent);
         button.textContent = 'Copied';
         setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+      });
+    });
+    document.querySelectorAll('.prompt').forEach((prompt) => {
+      const show = prompt.querySelector('.bar button');
+      const panel = prompt.querySelector('.panel');
+      const copy = panel.querySelector('button');
+      show.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        show.setAttribute('aria-expanded', String(!panel.hidden));
+        show.textContent = panel.hidden ? 'Copy prompt' : 'Hide prompt';
+      });
+      copy.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(panel.querySelector('pre').textContent);
+        copy.textContent = 'Copied';
+        setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
       });
     });
   </script>
