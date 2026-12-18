@@ -16,7 +16,34 @@
 
 .switcher { display: flex; gap: 0.25rem; margin-left: auto; padding: 0.2rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
 
-.switcher a { padding: 0.2rem 0.8rem; border-radius: 999px; font: 500 0.8rem var(--sans); color: var(--secondary); }
+.switcher a { position: relative; padding: 0.2rem 0.8rem; border-radius: 999px; font: 500 0.8rem var(--sans); color: var(--secondary); }
+
+.switcher a::after {
+  content: attr(data-host);
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  left: 50%;
+  z-index: 10;
+  padding: 0.25rem 0.6rem;
+  font: 500 0.7rem var(--mono);
+  white-space: nowrap;
+  color: var(--link-hover);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  transition: opacity 0.15s, transform 0.15s;
+  pointer-events: none;
+}
+
+.switcher a:last-child::after { left: auto; right: 0; transform: translateY(-3px); }
+
+.switcher a:hover::after,
+.switcher a:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
+
+.switcher a:last-child:hover::after,
+.switcher a:last-child:focus-visible::after { transform: none; }
 
 .switcher a:hover { color: var(--link-hover); }
 
