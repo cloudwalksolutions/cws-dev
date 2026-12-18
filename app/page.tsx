@@ -39,11 +39,21 @@ export default function Home() {
           CloudWalk <span className={styles.accent}>Dev</span>
         </h1>
         <nav className={styles.switcher}>
-          <a href={dashboards.internal}>Internal</a>
-          <a href={dashboards.customer}>Customer</a>
-          <a href={dashboards.dev} aria-current="page">
-            Dev
-          </a>
+          {[
+            { name: "Internal", href: dashboards.internal },
+            { name: "Customer", href: dashboards.customer },
+            { name: "Dev", href: dashboards.dev, current: true },
+            { name: "Datacenter", href: dashboards.datacenter },
+          ].map((link) => (
+            <a
+              key={link.name}
+              href={link.href}
+              data-host={new URL(link.href).host}
+              aria-current={link.current ? "page" : undefined}
+            >
+              {link.name}
+            </a>
+          ))}
         </nav>
       </header>
       <div className={styles.columns}>

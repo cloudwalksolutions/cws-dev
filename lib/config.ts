@@ -2,6 +2,7 @@ export const dashboards = {
   internal: "https://cloudwalksolutions.org",
   customer: "https://cloudwalksolutions.com",
   dev: "https://cloudwalksolutions.dev",
+  datacenter: "https://cloudwalksolutions.net",
 };
 
 export const rancherDesktop = "https://rancherdesktop.io";
