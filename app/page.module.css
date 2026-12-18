@@ -59,7 +59,7 @@
   border-radius: 6px;
 }
 
-.command code { flex: 1; overflow-x: auto; white-space: pre; padding: 0.1rem 0; font: 400 0.78rem/1.6 var(--mono); color: var(--text); }
+.command code { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.1rem 0; font: 400 0.78rem/1.6 var(--mono); color: var(--text); }
 
 .command code::before { content: "$ "; color: var(--muted); }
 
@@ -136,7 +136,9 @@
 
 .tenant { margin-left: 0.75rem; color: var(--muted); font-size: 0.85rem; }
 
-.state { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0.5rem 0 0; }
+.state { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; min-height: 2.4rem; margin: 0.5rem 0 0; }
+
+.stateNote { display: flex; align-items: center; min-height: 2.4rem; margin: 0.5rem 0 0; color: var(--muted); font-size: 0.85rem; }
 
 .state dt { color: var(--muted); font-size: 0.72rem; }
 

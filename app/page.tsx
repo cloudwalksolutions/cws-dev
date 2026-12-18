@@ -8,8 +8,8 @@ import styles from "./page.module.css";
 
 type Apps = MyApp[] | { error: string } | null;
 
-const installTars = `curl -fsSL ${dashboards.dev}/tars | sh && \\\n  tars init && \\\n  tars skills install`;
-const installCcloud = `curl -fsSL ${dashboards.dev}/ccloud | sh && \\\n  ccloud skills install`;
+const installTars = `curl -fsSL ${dashboards.dev}/tars \\\n  | sh && \\\n  tars init && \\\n  tars skills install`;
+const installCcloud = `curl -fsSL ${dashboards.dev}/ccloud \\\n  | sh && \\\n  ccloud skills install`;
 
 const setUp = [
   "Set up this machine for CloudWalk development.",
@@ -121,12 +121,12 @@ export default function Home() {
 }
 
 function AppCard({ app }: { app: MyApp }) {
-  const [state, setState] = useState<AppState | null>(null);
+  const [state, setState] = useState<AppState | { error: string } | null>(null);
 
   useEffect(() => {
     loadState(app.name)
       .then(setState)
-      .catch(() => {});
+      .catch((error: Error) => setState({ error: error.message }));
   }, [app.name]);
 
   const clone = app.tools?.find((tool) => tool.clone)?.clone;
@@ -139,7 +139,13 @@ function AppCard({ app }: { app: MyApp }) {
       {app.tenant && app.tenant !== app.name && <span className={styles.tenant}>{app.tenant}</span>}
       {clone && <Command text={clone} testId="clone" />}
       <Prompt label="Start on it with your coding agent" text={startOn(app)} />
-      {state && (
+      {state === null && <p className={styles.stateNote}>Loading…</p>}
+      {state && "error" in state && (
+        <p className={styles.stateNote} data-testid="state-error">
+          Couldn&apos;t load its numbers: {state.error}.
+        </p>
+      )}
+      {state && !("error" in state) && (
         <dl className={styles.state}>
           {state.pulls && <Stat label="Open PRs" testId="pulls" value={String(state.pulls.open)} />}
           {state.prod && (
