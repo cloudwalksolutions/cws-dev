@@ -2,19 +2,20 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { dashboards, rancherDesktop, services } from "@/lib/config";
 import { listMyApps, loadState, type AppState, type MyApp } from "@/lib/gateway";
 import styles from "./page.module.css";
 
 type Apps = MyApp[] | { error: string } | null;
 
-const installTars = "curl -fsSL https://cloudwalksolutions.dev/tars | sh && \\\n  tars init && \\\n  tars skills install";
-const installCcloud = "curl -fsSL https://cloudwalksolutions.dev/ccloud | sh && \\\n  ccloud skills install";
+const installTars = `curl -fsSL ${dashboards.dev}/tars | sh && \\\n  tars init && \\\n  tars skills install`;
+const installCcloud = `curl -fsSL ${dashboards.dev}/ccloud | sh && \\\n  ccloud skills install`;
 
 const setUp = [
   "Set up this machine for CloudWalk development.",
   `1. Install tars, set up the machine with it, and install its skills:\n${installTars}`,
   `2. Install ccloud and its skills:\n${installCcloud}`,
-  "3. Install Rancher Desktop (https://rancherdesktop.io) if it is missing.",
+  `3. Install Rancher Desktop (${rancherDesktop}) if it is missing.`,
   "4. Confirm `tars --help` and `ccloud --help` run, and tell me anything that failed.",
 ].join("\n");
 
@@ -38,9 +39,9 @@ export default function Home() {
           CloudWalk <span className={styles.accent}>Dev</span>
         </h1>
         <nav className={styles.switcher}>
-          <a href="https://cloudwalksolutions.org">Internal</a>
-          <a href="https://cloudwalksolutions.com">Customer</a>
-          <a href="https://cloudwalksolutions.dev" aria-current="page">
+          <a href={dashboards.internal}>Internal</a>
+          <a href={dashboards.customer}>Customer</a>
+          <a href={dashboards.dev} aria-current="page">
             Dev
           </a>
         </nav>
@@ -67,7 +68,7 @@ export default function Home() {
               <Command text={installCcloud} />
             </li>
             <li>
-              <OutLink className={styles.toolName} href="https://rancherdesktop.io">
+              <OutLink className={styles.toolName} href={rancherDesktop}>
                 Rancher Desktop
               </OutLink>
               <span className={styles.tagline}>Runs your apps locally.</span>
@@ -75,32 +76,22 @@ export default function Home() {
           </ul>
           <h2 className={styles.heading}>Services</h2>
           <ul className={styles.tools}>
-            <li>
-              <OutLink className={styles.toolName} href="https://shannon.cloudwalksolutions.ai">
-                Shannon
-              </OutLink>
-              <span className={styles.tagline}>
-                CloudWalk&apos;s own AI · <OutLink href="https://shannon.money">shannon.money</OutLink>
-              </span>
-            </li>
-            <li>
-              <OutLink className={styles.toolName} href="https://automations.cloudwalksolutions.dev">
-                Automations
-              </OutLink>
-              <span className={styles.tagline}>Workflows with n8n.</span>
-            </li>
-            <li>
-              <OutLink className={styles.toolName} href="https://video.cloudwalksolutions.dev">
-                Video
-              </OutLink>
-              <span className={styles.tagline}>Screen recordings to share, with Cap.</span>
-            </li>
-            <li>
-              <OutLink className={styles.toolName} href="https://sftpgo.cloudwalksolutions.dev/web/client">
-                SFTP
-              </OutLink>
-              <span className={styles.tagline}>File transfer for development and testing.</span>
-            </li>
+            {services.map((service) => (
+              <li key={service.name}>
+                <OutLink className={styles.toolName} href={service.href}>
+                  {service.name}
+                </OutLink>
+                <span className={styles.tagline}>
+                  {service.about}
+                  {service.also && (
+                    <>
+                      {" · "}
+                      <OutLink href={service.also}>{new URL(service.also).host}</OutLink>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
           </ul>
           <h2 className={styles.heading}>First steps</h2>
           <ol className={styles.steps}>
