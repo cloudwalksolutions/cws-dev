@@ -38,11 +38,11 @@ export default function Home() {
           CloudWalk <span className={styles.accent}>Dev</span>
         </h1>
         <nav className={styles.switcher}>
+          <a href="https://cloudwalksolutions.org">Internal</a>
           <a href="https://cloudwalksolutions.com">Customer</a>
           <a href="https://cloudwalksolutions.dev" aria-current="page">
             Dev
           </a>
-          <a href="https://cloudwalksolutions.org">Internal</a>
         </nav>
       </header>
       <div className={styles.columns}>
