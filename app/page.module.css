@@ -1,12 +1,11 @@
 .page { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1.25rem 2.5rem; }
 
-.back { font: 500 0.7rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
-
 .header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  margin: 0.9rem 0 0;
+  margin: 0;
   padding: 0 0 0.9rem;
   border-bottom: 1px solid var(--rule);
 }
@@ -14,6 +13,14 @@
 .title { margin: 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; color: var(--heading); }
 
 .accent { color: var(--link); }
+
+.switcher { display: flex; gap: 0.25rem; margin-left: auto; padding: 0.2rem; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
+
+.switcher a { padding: 0.2rem 0.8rem; border-radius: 999px; font: 500 0.8rem var(--sans); color: var(--secondary); }
+
+.switcher a:hover { color: var(--link-hover); }
+
+.switcher a[aria-current="page"] { color: var(--ink); background: var(--link); }
 
 .columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 3rem; }
 
@@ -68,6 +75,42 @@
 }
 
 .command button:hover { border-color: var(--link); }
+
+.prompt {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.4rem;
+  padding: 0.35rem 0.35rem 0.35rem 0.65rem;
+  color: var(--secondary);
+  font-size: 0.85rem;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px dashed var(--rule-strong);
+  border-radius: 6px;
+}
+
+.setUp { margin-bottom: 0.75rem; }
+
+.promptBar { display: flex; align-items: center; gap: 0.75rem; }
+
+.promptBar span::before { content: "✦ "; color: var(--link); }
+
+.promptPanel { display: flex; align-items: flex-start; gap: 0.5rem; margin-top: 0.4rem; padding: 0.5rem 0 0; border-top: 1px solid var(--rule); }
+
+.promptPanel pre { flex: 1; margin: 0; white-space: pre-wrap; font: 400 0.78rem/1.6 var(--mono); color: var(--text); }
+
+.prompt button {
+  flex: none;
+  margin-left: auto;
+  padding: 0.15rem 0.6rem;
+  font: 500 0.72rem var(--sans);
+  color: var(--ink);
+  background: var(--link);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.prompt button:hover { background: var(--link-hover); }
 
 .steps { margin: 0; padding: 0 0 0 1.25rem; color: var(--secondary); font-size: 0.9rem; }
 

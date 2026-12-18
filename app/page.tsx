@@ -2,10 +2,22 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { dashboards, rancherDesktop, services } from "@/lib/config";
 import { listMyApps, loadState, type AppState, type MyApp } from "@/lib/gateway";
 import styles from "./page.module.css";
 
 type Apps = MyApp[] | { error: string } | null;
+
+const installTars = `curl -fsSL ${dashboards.dev}/tars | sh && \\\n  tars init && \\\n  tars skills install`;
+const installCcloud = `curl -fsSL ${dashboards.dev}/ccloud | sh && \\\n  ccloud skills install`;
+
+const setUp = [
+  "Set up this machine for CloudWalk development.",
+  `1. Install tars, set up the machine with it, and install its skills:\n${installTars}`,
+  `2. Install ccloud and its skills:\n${installCcloud}`,
+  `3. Install Rancher Desktop (${rancherDesktop}) if it is missing.`,
+  "4. Confirm `tars --help` and `ccloud --help` run, and tell me anything that failed.",
+].join("\n");
 
 const formatCount = (n: number) => new Intl.NumberFormat("en", { notation: "compact" }).format(n);
 const formatShare = (share: number) => `${(share * 100).toFixed(2)}%`;
@@ -21,35 +33,42 @@ export default function Home() {
 
   return (
     <main className={styles.page}>
-      <a className={styles.back} href="https://cloudwalksolutions.org">
-        ← CloudWalk Internal
-      </a>
       <header className={styles.header}>
         <Image src="/cloudwalk-logo.png" alt="" width={45} height={32} priority />
         <h1 className={styles.title}>
           CloudWalk <span className={styles.accent}>Dev</span>
         </h1>
+        <nav className={styles.switcher}>
+          <a href={dashboards.internal}>Internal</a>
+          <a href={dashboards.customer}>Customer</a>
+          <a href={dashboards.dev} aria-current="page">
+            Dev
+          </a>
+        </nav>
       </header>
       <div className={styles.columns}>
         <div className={styles.setup}>
           <h2 className={styles.heading}>Tools</h2>
+          <div className={styles.setUp}>
+            <Prompt label="Set up your machine with your coding agent" text={setUp} />
+          </div>
           <ul className={styles.tools}>
             <li>
               <a className={styles.toolName} href="/tars">
                 tars
               </a>
               <span className={styles.tagline}>Sets up your machine.</span>
-              <Command text={"curl -fsSL https://cloudwalksolutions.dev/tars | sh && \\\n  tars init && \\\n  tars skills install"} />
+              <Command text={installTars} />
             </li>
             <li>
               <a className={styles.toolName} href="/ccloud">
                 ccloud
               </a>
               <span className={styles.tagline}>Your apps in the cloud, from the terminal.</span>
-              <Command text={"curl -fsSL https://cloudwalksolutions.dev/ccloud | sh && \\\n  ccloud skills install"} />
+              <Command text={installCcloud} />
             </li>
             <li>
-              <OutLink className={styles.toolName} href="https://rancherdesktop.io">
+              <OutLink className={styles.toolName} href={rancherDesktop}>
                 Rancher Desktop
               </OutLink>
               <span className={styles.tagline}>Runs your apps locally.</span>
@@ -57,32 +76,22 @@ export default function Home() {
           </ul>
           <h2 className={styles.heading}>Services</h2>
           <ul className={styles.tools}>
-            <li>
-              <OutLink className={styles.toolName} href="https://shannon.cloudwalksolutions.ai">
-                Shannon
-              </OutLink>
-              <span className={styles.tagline}>
-                CloudWalk&apos;s own AI · <OutLink href="https://shannon.money">shannon.money</OutLink>
-              </span>
-            </li>
-            <li>
-              <OutLink className={styles.toolName} href="https://automations.cloudwalksolutions.dev">
-                Automations
-              </OutLink>
-              <span className={styles.tagline}>Workflows with n8n.</span>
-            </li>
-            <li>
-              <OutLink className={styles.toolName} href="https://video.cloudwalksolutions.dev">
-                Video
-              </OutLink>
-              <span className={styles.tagline}>Screen recordings to share, with Cap.</span>
-            </li>
-            <li>
-              <OutLink className={styles.toolName} href="https://sftpgo.cloudwalksolutions.dev/web/client">
-                SFTP
-              </OutLink>
-              <span className={styles.tagline}>File transfer for development and testing.</span>
-            </li>
+            {services.map((service) => (
+              <li key={service.name}>
+                <OutLink className={styles.toolName} href={service.href}>
+                  {service.name}
+                </OutLink>
+                <span className={styles.tagline}>
+                  {service.about}
+                  {service.also && (
+                    <>
+                      {" · "}
+                      <OutLink href={service.also}>{new URL(service.also).host}</OutLink>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
           </ul>
           <h2 className={styles.heading}>First steps</h2>
           <ol className={styles.steps}>
@@ -129,6 +138,7 @@ function AppCard({ app }: { app: MyApp }) {
       </a>
       {app.tenant && app.tenant !== app.name && <span className={styles.tenant}>{app.tenant}</span>}
       {clone && <Command text={clone} testId="clone" />}
+      <Prompt label="Start on it with your coding agent" text={startOn(app)} />
       {state && (
         <dl className={styles.state}>
           {state.pulls && <Stat label="Open PRs" testId="pulls" value={String(state.pulls.open)} />}
@@ -162,7 +172,22 @@ function OutLink({ href, className, children }: { href: string; className?: stri
   );
 }
 
-function Command({ text, testId }: { text: string; testId?: string }) {
+function startOn(app: MyApp) {
+  const repository = app.tools?.find((tool) => tool.role === "repository");
+  const board = app.tools?.find((tool) => tool.role === "board");
+  return [
+    `You're working on ${app.name}${repository ? `, in ${repository.name}` : ""}.`,
+    ...(board ? [`Its work is tracked on the ${board.name} board: ${board.url}`] : []),
+    `1. Clone it${repository?.clone ? `: ${repository.clone}` : "."}`,
+    "2. Get it running locally and its tests passing.",
+    board
+      ? "3. Take the next ticket from the board. Write a failing test for it, make it pass, then clean up."
+      : "3. Ask me which task to work on. Write a failing test for it, make it pass, then clean up.",
+    `4. Open a pull request${board ? " that names the ticket" : ""}.`,
+  ].join("\n");
+}
+
+function useCopy(text: string) {
   const [copied, setCopied] = useState(false);
 
   const copy = async () => {
@@ -170,6 +195,36 @@ function Command({ text, testId }: { text: string; testId?: string }) {
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+
+  return { copied, copy };
+}
+
+function Prompt({ label, text }: { label: string; text: string }) {
+  const { copied, copy } = useCopy(text);
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className={styles.prompt}>
+      <div className={styles.promptBar}>
+        <span>{label}</span>
+        <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}>
+          {open ? "Hide prompt" : "Copy prompt"}
+        </button>
+      </div>
+      {open && (
+        <div className={styles.promptPanel}>
+          <pre>{text}</pre>
+          <button type="button" onClick={copy}>
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Command({ text, testId }: { text: string; testId?: string }) {
+  const { copied, copy } = useCopy(text);
 
   return (
     <div className={styles.command}>
